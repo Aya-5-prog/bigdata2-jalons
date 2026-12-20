@@ -1,0 +1,9 @@
+{
+  "label": "avant",
+  "silver_lignes": 15532,
+  "silver_cles_distinctes": 15532,
+  "silver_doublons": 0,
+  "kafka_messages": 0,
+  "kafka_cles_distinctes": 0,
+  "gold_lignes": 12
+}

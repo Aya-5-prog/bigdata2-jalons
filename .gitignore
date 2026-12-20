@@ -1,1 +1,7 @@
 data/orders_history.jsonl
+data/*.jsonl
+__pycache__/
+
+__pycache__/
+*.pyc
+hs_err_pid*.log

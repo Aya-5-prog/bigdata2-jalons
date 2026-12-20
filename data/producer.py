@@ -3,6 +3,8 @@
 
     python3 producer.py --mode file  --n 50000          -> data/orders_history.jsonl + data/restaurants.json
     python3 producer.py --mode kafka --rate 20          -> topic Kafka "orders" (20 evt/s)
+    python3 producer.py --mode late-test                -> 1 evenement a l'heure + 1 evenement en retard de 15 min
+    (dans le conteneur Jupyter : ajouter --bootstrap kafka:9092)
 
 Un evenement JSON par changement d'etat : CREATED, PICKED_UP, DELIVERED, CANCELLED.
 ~5 % d'evenements en retard (jusqu'a 15 min) et ~2 % de doublons (meme order_id + meme status).
@@ -126,13 +128,32 @@ def run_kafka(args):
         print(f"\nArret. Total : {sent} evenements")
 
 
+def run_late_test(args):
+    """Envoie un evenement a l'heure puis un evenement en retard de 15 min (hors watermark de 10 min)."""
+    from kafka import KafkaProducer
+    random.seed()
+    restaurants = make_restaurants(os.path.join(args.out, "restaurants.json"))
+    gen = Generator(restaurants)
+    producer = KafkaProducer(bootstrap_servers=args.bootstrap,
+                             value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+                             key_serializer=lambda k: k.encode("utf-8"))
+    now = datetime.now(timezone.utc)
+    on_time = dict(gen.next_event(now), event_time=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    late = dict(gen.next_event(now),
+                event_time=(now - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    for label, ev in (("A L'HEURE", on_time), ("EN RETARD DE 15 MIN", late)):
+        producer.send(args.topic, key=ev["order_id"], value=ev)
+        print(label, "->", ev["order_id"], ev["status"], ev["city"], ev["event_time"])
+    producer.flush()
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["file", "kafka"], required=True)
+    ap.add_argument("--mode", choices=["file", "kafka", "late-test"], required=True)
     ap.add_argument("--n", type=int, default=50000, help="nombre d'evenements (mode file)")
     ap.add_argument("--rate", type=int, default=20, help="evenements par seconde (mode kafka)")
     ap.add_argument("--out", default="data", help="dossier de sortie")
     ap.add_argument("--bootstrap", default="localhost:29092")
     ap.add_argument("--topic", default="orders")
     a = ap.parse_args()
-    run_file(a) if a.mode == "file" else run_kafka(a)
+    {"file": run_file, "kafka": run_kafka, "late-test": run_late_test}[a.mode](a)

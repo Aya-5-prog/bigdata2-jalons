@@ -1,0 +1,81 @@
+{
+  "tenants": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "inter_tenant_links": 2,
+  "thresholds": {
+    "max_roles": 3,
+    "hot_share": 0.5
+  },
+  "vertices": {
+    "T2|ROLE": 6,
+    "T3|RESOURCE": 25,
+    "T2|USER": 35,
+    "T3|ROLE": 6,
+    "T3|USER": 30,
+    "T1|ROLE": 6,
+    "T2|RESOURCE": 25,
+    "T1|RESOURCE": 25,
+    "T1|USER": 40
+  },
+  "anomalies": [
+    {
+      "tenant_id": "T1",
+      "entity_id": "T1:U-007",
+      "entity_type": "USER",
+      "rule": "ROLES_CUMULES",
+      "value": 6.0,
+      "threshold": 3.0,
+      "explanation": "Utilisateur avec plus de roles que le seuil"
+    },
+    {
+      "tenant_id": "T2",
+      "entity_id": "T2:RES-003",
+      "entity_type": "RESOURCE",
+      "rule": "RESSOURCE_TRES_ACCESSIBLE",
+      "value": 0.89,
+      "threshold": 0.5,
+      "explanation": "Part des utilisateurs du tenant ayant consulte la ressource"
+    },
+    {
+      "tenant_id": "T3",
+      "entity_id": "T3:U-004 -> T1:RES-001",
+      "entity_type": "EDGE",
+      "rule": "LIEN_INTER_TENANT",
+      "value": 1.0,
+      "threshold": 0.0,
+      "explanation": "Relation entre deux tenants : isolation violee"
+    },
+    {
+      "tenant_id": "T3",
+      "entity_id": "T3:U-011 -> T1:RES-005",
+      "entity_type": "EDGE",
+      "rule": "LIEN_INTER_TENANT",
+      "value": 1.0,
+      "threshold": 0.0,
+      "explanation": "Relation entre deux tenants : isolation violee"
+    }
+  ],
+  "motifs": [
+    {
+      "tenant_id": "T2",
+      "chaines_user_role_resource": 411,
+      "utilisateurs": 35,
+      "ressources_atteignables": 25
+    },
+    {
+      "tenant_id": "T1",
+      "chaines_user_role_resource": 617,
+      "utilisateurs": 40,
+      "ressources_atteignables": 25
+    },
+    {
+      "tenant_id": "T3",
+      "chaines_user_role_resource": 383,
+      "utilisateurs": 30,
+      "ressources_atteignables": 25
+    }
+  ]
+}
